@@ -1,9 +1,17 @@
 import type React from "react";
 
-import frcImg from "@/assets/downpourmain.jpg";
-
-import drTitle from "@/assets/dr_title.png";
-import vccTitle from "@/assets/vcc_title.png";
+import downpourCover from "@/assets/cad-covers/downpour.webp";
+import drizzleCover from "@/assets/cad-covers/drizzle.webp";
+import deadlockCover from "@/assets/cad-covers/deadlock.webp";
+import flatlineCover from "@/assets/cad-covers/flatline.webp";
+import valorChallengeCover from "@/assets/cad-covers/valor-cad-challenge.webp";
+import pedalBoxCover from "@/assets/cad-covers/pedal-box.webp";
+import pedalBoxAssembly from "@/assets/pedal-box-assembly.png";
+import pedalBoxCad from "@/assets/pedal-box-cad.png";
+import pedalBoxCarbonFiber from "@/assets/pedal-box-carbon-fiber.png";
+import pedalBoxTopology from "@/assets/pedal-box-topology.png";
+import pedalBoxBaseDrawing from "@/assets/pedal-box-base-drawing.png";
+import pedalBoxField from "@/assets/models/pedal-box-wireframe.glb.asset.json";
 import vccField from "@/assets/models/valor-cad-challenge-wireframe.glb.asset.json";
 import dpcad from "@/assets/downpourcad.png";
 import dpwireframe from "@/assets/downpourwireframe.png";
@@ -11,7 +19,6 @@ import dp1 from "@/assets/dp1.jpg";
 import dp2 from "@/assets/dp2.jpg";
 import dp3 from "@/assets/dp3.jpg";
 import dp4 from "@/assets/dp4.jpg";
-import dlTitle2 from "@/assets/dl_title2.png";
 import dl1 from "@/assets/dl_1.jpeg";
 import dl2 from "@/assets/dl_2.jpeg";
 import dl3 from "@/assets/dl_3.jpeg";
@@ -33,7 +40,6 @@ import flShooter from "@/assets/fl_shooter.png";
 
 import vccStackUp from "@/assets/VCC 2025 STACK UP.pdf";
 
-import flTitle from "@/assets/fl_title.png";
 import flat1 from "@/assets/flat1.png";
 import flat2 from "@/assets/flat2.png";
 import flat3 from "@/assets/flat3.png";
@@ -79,6 +85,7 @@ export type CadIsolation = {
   label: string;
   node: string;
   alternate?: { node: string; label: string; defaultLabel: string };
+  showAlternateInFullView?: boolean;
 };
 
 export type Project = {
@@ -122,6 +129,38 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "longhorn-racing-pedal-box",
+    title: "Pedal Box.",
+    tagline: "Lightweight brake and accelerator pedal design for Longhorn Racing Electric.",
+    category: "Formula SAE",
+    year: "2027 season",
+    role: "Dynamics Mechanical Design Engineer",
+    cover: pedalBoxCover,
+    galleryModel: {
+      src: pedalBoxField.url,
+      caption: "Pedal Box CAD · Drag to rotate, scroll or pinch to zoom",
+      isolation: {
+        label: "pedals",
+        node: "Pedals_Resting",
+        alternate: { node: "Pedals_Pressed", defaultLabel: "Resting", label: "Pressed" },
+        showAlternateInFullView: true,
+      },
+    },
+    summary: "I worked on the brake and accelerator pedals for the 2027 Longhorn Racing Electric pedal box.",
+    details: [
+      "I reduced brake pedal mass from 0.62 to 0.30 lb using ANSYS-validated topology optimization under a 450 lbf pedal-face load. I verified less than 1 mm of deflection under off-axis loading and iterated the design for in-house 3-axis CNC milling. I also designed the carbon fiber accelerator pedal faces, including the geometry, molds, and laminate layups.",
+    ],
+    highlights: ["52% brake pedal mass reduction", "450 lbf pedal-face load", "Less than 1 mm off-axis deflection"],
+    skills: ["SolidWorks", "ANSYS", "Topology optimization", "3-axis CNC milling", "Carbon fiber composites"],
+    gallery: [
+      { src: pedalBoxAssembly, caption: "Pedal box assembly with heel rest in SolidWorks" },
+      { src: pedalBoxCad, caption: "Brake and accelerator pedal assembly in SolidWorks" },
+      { src: pedalBoxCarbonFiber, caption: "Carbon fiber pedal face" },
+      { src: pedalBoxTopology, caption: "Brake pedal topology study and convergence plot" },
+      { src: pedalBoxBaseDrawing, caption: "Machining drawing for the pedal box base" },
+    ],
+  },
+  {
     // Downpour
     slug: "downpour-2026",
     title: "Downpour.",
@@ -129,7 +168,7 @@ export const projects: Project[] = [
     category: "Robotics",
     year: "2026",
     role: "Subsystem Design Lead · Driver",
-    cover: frcImg,
+    cover: downpourCover,
     galleryModel: {
       src: "/__l5e/assets-v1/5797bdaf-9237-43b5-8c60-ba150b2115c7/downpour-wireframe.glb",
       caption: "Downpour CAD · Drag to rotate, scroll or pinch to zoom",
@@ -183,7 +222,7 @@ processShots: [
     category: "Robotics",
     year: "2026",
     role: "Subsystem Design Lead · Driver",
-    cover: drTitle,
+    cover: drizzleCover,
     galleryModel: {
       src: "/models/drizzle-wireframe.glb",
       caption: "Drizzle CAD · Drag to rotate, scroll or pinch to zoom",
@@ -229,7 +268,7 @@ cad: [
     category: "Robotics",
     year: "2025",
     role: "Subsystem Design Lead · Driver",
-    cover: dlTitle2,
+    cover: deadlockCover,
     galleryModel: {
       src: "/__l5e/assets-v1/861605e5-5db4-4b7e-82df-2251042eaf53/deadlock-wireframe.glb",
       caption: "Deadlock CAD · Drag to rotate, scroll or pinch to zoom",
@@ -276,7 +315,7 @@ processVideo: vid3,
     category: "Robotics",
     year: "2024",
     role: "Subsystem Design Lead",
-cover: flTitle,
+    cover: flatlineCover,
     galleryModel: {
       src: "/__l5e/assets-v1/fe0e246c-030e-4772-ac72-f844a19f2329/flatline-wireframe.glb",
       caption: "Flatline CAD · Drag to rotate, scroll or pinch to zoom",
@@ -325,7 +364,7 @@ cad: [
     category: "Event · Design",
     year: "2024 — Present",
     role: "Lead Organizer",
-    cover: vccTitle,
+    cover: valorChallengeCover,
     galleryModel: {
       src: vccField.url,
       caption: "Valor CAD Challenge field · Drag to rotate, scroll or pinch to zoom",

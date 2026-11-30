@@ -31,7 +31,7 @@ SOFTWARE.
 .skip-link { position: fixed; top: 12px; left: var(--gutter); z-index: 50; padding: 12px 18px; background: var(--text); color: var(--bg); transform: translateY(-160%); }
 .skip-link:focus { transform: none; }
 #site-nav { position: sticky; top: 0; z-index: 20; height: var(--nav-h); padding: 0 var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--bg); border-bottom: 1px solid var(--rule); }
-.nav-logo { display: flex; gap: 22px; align-items: center; font-size: 2.1rem; font-weight: 600; letter-spacing: -.1em; line-height: 1; }
+.nav-logo { display: flex; gap: 22px; align-items: center; line-height: 1; }
 .nav-logo span { font-family: var(--font-interface); font-size: .62rem; font-weight: 400; text-transform: uppercase; letter-spacing: .065em; }
 .nav-links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; list-style: none; gap: clamp(24px,3vw,60px); }
 .nav-links a { display: flex; gap: 8px; align-items: center; min-height: 44px; font: 500 1.2rem/1.4 var(--font-body); letter-spacing: -.035em; transition: color .2s; }
@@ -189,7 +189,7 @@ a.contact-link:hover { color: var(--accent); }
   .cw-grid, .contact-grid { gap: 6%; }
 }
 @media (max-width: 767px) {
-  .nav-logo { font-size: 1.9rem; }
+  .nav-logo img { width: 34px; height: 34px; }
   .nav-logo span { display: inline; font-size: .56rem; }
   .nav-toggle { display: flex; align-items: center; gap: 20px; min-height: 44px; padding: 0; font: 400 .66rem/1 var(--font-interface); text-transform: uppercase; background: none; border: 0; }
   .nav-toggle > span { font: 400 1.5rem/1 var(--font-body); }

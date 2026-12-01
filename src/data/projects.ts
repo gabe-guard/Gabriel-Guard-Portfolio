@@ -12,6 +12,11 @@ import pedalBoxCarbonFiber from "@/assets/pedal-box-carbon-fiber.png";
 import pedalBoxTopology from "@/assets/pedal-box-topology.png";
 import pedalBoxBaseDrawing from "@/assets/pedal-box-base-drawing.png";
 import pedalBoxField from "@/assets/models/pedal-box-wireframe.glb.asset.json";
+import uroFlowRigField from "@/assets/models/uro-flow-rig-wireframe.glb.asset.json";
+import uroFlowRigCover from "@/assets/cad-covers/uro-flow-rig.webp";
+import uroFlowRigAssembly from "@/assets/uro-flow-rig-assembly.png";
+import uroFlowRigPivot from "@/assets/uro-flow-rig-pivot.png";
+import uroFlowRigDrive from "@/assets/uro-flow-rig-drive.png";
 import vccField from "@/assets/models/valor-cad-challenge-wireframe.glb.asset.json";
 import dpcad from "@/assets/downpourcad.png";
 import dpwireframe from "@/assets/downpourwireframe.png";
@@ -158,6 +163,30 @@ export const projects: Project[] = [
       { src: pedalBoxCarbonFiber, caption: "Carbon fiber pedal face" },
       { src: pedalBoxTopology, caption: "Brake pedal topology study and convergence plot" },
       { src: pedalBoxBaseDrawing, caption: "Machining drawing for the pedal box base" },
+    ],
+  },
+  {
+    slug: "uro-flow-rig",
+    title: "Uro Flow Rig.",
+    tagline: "A four-axis nozzle testing rig for Throne Science.",
+    category: "Throne Science",
+    year: "2026",
+    role: "R&D Engineering Intern",
+    cover: uroFlowRigCover,
+    galleryModel: {
+      src: uroFlowRigField.url,
+      caption: "Uro Flow Rig CAD · Drag to rotate, scroll or pinch to zoom",
+    },
+    summary: "I’m designing a four-degree-of-freedom test rig for repeatable, position-controlled nozzle testing to support AI audio prediction at Throne Science.",
+    details: [
+      "The rig integrates dual gantries, pivot mechanisms, fluid routing, motion control, and electronics. I’m responsible for mechanical and electrical development, including component sourcing, custom CAD, fluid delivery, and electronics enclosures. I’m developing the rig around manufacturing, assembly, and shipping constraints so it can be used at an external testing facility.",
+    ],
+    highlights: ["Four degrees of freedom", "Repeatable, position-controlled nozzle testing", "Designed for assembly and shipment"],
+    skills: ["Mechanical design", "CAD", "Motion control", "Fluid routing", "Electronics integration"],
+    gallery: [
+      { src: uroFlowRigAssembly, caption: "Rig assembly with gantry and nozzle mount" },
+      { src: uroFlowRigPivot, caption: "Nozzle positioning pivot and mounting bracket" },
+      { src: uroFlowRigDrive, caption: "Gantry belt drive and guide rollers" },
     ],
   },
   {

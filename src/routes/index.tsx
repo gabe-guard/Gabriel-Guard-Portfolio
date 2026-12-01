@@ -7,6 +7,7 @@ import { projects } from "@/data/projects";
 import { homeProjectCovers } from "@/data/home-project-covers";
 import experience from "@/data/experience.json";
 import { ExperienceLogo } from "@/components/ExperienceLogo";
+import letsConnectVideo from "@/assets/videos/lets-connect.mp4.asset.json";
 import { startHeroCloud } from "@/lib/hero-cloud.js";
 import photoOne from "@/assets/intro1.jpg";
 import photoTwo from "@/assets/intro2.jpg";
@@ -116,6 +117,57 @@ function Work() {
   );
 }
 
+function ContactVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const glowRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const glow = glowRef.current;
+    const context = glow?.getContext("2d");
+    if (!video || !glow || !context) return;
+
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (!entry.isIntersecting) return;
+
+      const drawGlow = () => {
+        if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+          context.drawImage(video, 0, 0, glow.width, glow.height);
+        }
+      };
+      drawGlow();
+      timer = window.setInterval(drawGlow, 100);
+    });
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  return (
+    <div className="contact-video-frame">
+      <canvas ref={glowRef} className="contact-video-glow" width={32} height={60} aria-hidden="true" />
+      <video
+        ref={videoRef}
+        className="contact-video"
+        src={letsConnectVideo.url}
+        width={516}
+        height={960}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label="Let’s Connect video"
+      />
+    </div>
+  );
+}
+
 function Home() {
   return (
     <div className="portfolio-home">
@@ -157,7 +209,10 @@ function Home() {
       <CertificationsSection />
       <section id="contact" className="section contact-section" aria-labelledby="contact-heading">
         <p className="meta section-label">Contact</p>
-        <h2 className="contact-heading" id="contact-heading">Let’s<br /><span className="gold">Connect.</span></h2>
+        <div className="contact-intro">
+          <h2 className="contact-heading" id="contact-heading">Let’s<br /><span className="gold">Connect.</span></h2>
+          <ContactVideo />
+        </div>
         <div className="contact-grid">
           <div>
             <p className="contact-sub">Mechanical engineering at UT Austin. Designer, driver, founder.</p>

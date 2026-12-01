@@ -12,6 +12,8 @@ import { startHeroCloud } from "@/lib/hero-cloud.js";
 import photoOne from "@/assets/intro1.jpg";
 import photoTwo from "@/assets/intro2.jpg";
 import photoThree from "@/assets/intro3.jpeg";
+import contactCar from "@/assets/contact-car.jpeg.asset.json";
+import contactRobots from "@/assets/contact-robots.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -150,7 +152,7 @@ function ContactVideo() {
 
   return (
     <div className="contact-video-frame">
-      <canvas ref={glowRef} className="contact-video-glow" width={32} height={60} aria-hidden="true" />
+      <canvas ref={glowRef} className="contact-media-glow" width={32} height={60} aria-hidden="true" />
       <video
         ref={videoRef}
         className="contact-video"
@@ -211,7 +213,17 @@ function Home() {
         <p className="meta section-label">Contact</p>
         <div className="contact-intro">
           <h2 className="contact-heading" id="contact-heading">Let’s<br /><span className="gold">Connect.</span></h2>
-          <ContactVideo />
+          <div className="contact-media">
+            <div className="contact-photo contact-photo-car">
+              <img className="contact-media-glow" src={contactCar.url} alt="" aria-hidden="true" />
+              <img className="contact-photo-image" src={contactCar.url} width={762} height={533} alt="Longhorn Racing Electric’s Formula SAE car with its driver" />
+            </div>
+            <ContactVideo />
+            <div className="contact-photo contact-photo-robots">
+              <img className="contact-media-glow" src={contactRobots.url} alt="" aria-hidden="true" />
+              <img className="contact-photo-image" src={contactRobots.url} width={1707} height={1280} alt="Team 6800’s robot competing on the field" />
+            </div>
+          </div>
         </div>
         <div className="contact-grid">
           <div>

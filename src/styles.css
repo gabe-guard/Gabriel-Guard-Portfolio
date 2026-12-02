@@ -247,7 +247,7 @@
     border: 1px solid var(--color-border);
   }
   .project-summary-close:hover { color: var(--color-primary); border-color: var(--color-primary); }
-  .project-summary-copy { padding: 1.75rem var(--project-gutter) 2.5rem; }
+  .project-summary-copy { padding: 1.75rem var(--project-gutter) 2.5rem; overscroll-behavior-y: auto; }
   .project-summary-title {
     font-size: clamp(1.8rem, 2.65vw, 2.6rem);
     line-height: 1.05;
@@ -346,20 +346,39 @@
   .project-media-lightbox img { max-height: calc(92svh - 3.5rem); width: 100%; object-fit: contain; }
 
   .project-blog-toggle {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 3.5rem;
-    padding: .65rem var(--project-gutter);
-    border-block: 1px solid var(--color-border);
+    gap: .65rem;
+    min-height: 4rem;
+    padding: .85rem var(--project-gutter);
+    border-bottom: 1px solid var(--color-border);
+    background: white;
+    font-size: 1.125rem;
+    font-weight: 600;
     cursor: pointer;
     list-style: none;
   }
+  .project-blog-edge {
+    position: absolute;
+    inset: -12px 0 auto;
+    pointer-events: none;
+    fill: none;
+    stroke: color-mix(in srgb, var(--color-primary) 22.5%, transparent);
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--color-primary) 11.25%, transparent));
+  }
+  .project-blog-edge-glow {
+    stroke: var(--color-primary);
+    stroke-width: 4px;
+    filter: blur(2.5px);
+    mask-image: radial-gradient(ellipse 110px 30px at var(--blog-glow-x, 50%) center, #000, transparent);
+    opacity: var(--blog-glow-strength, 0);
+    transition: opacity 120ms ease-out;
+  }
   .project-blog-toggle::-webkit-details-marker { display: none; }
-  .project-blog-toggle:hover { background: var(--color-surface); color: var(--color-primary); }
-  .project-blog-toggle svg { transition: transform .2s; }
-  .project-blog[open] > .project-blog-toggle svg { transform: rotate(180deg); }
+  .project-blog-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+  .project-blog-toggle svg:not(.project-blog-edge) { transition: transform .2s; }
+  .project-blog[open] > .project-blog-toggle svg:not(.project-blog-edge) { transform: rotate(180deg); }
   .project-blog-content { padding-block: clamp(2.25rem, 6vw, 5.5rem); }
   .project-blog-prose { max-width: 45rem; margin-inline: auto; font-size: 1.075rem; line-height: 1.75; }
   .project-blog-prose h2 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.045em; }

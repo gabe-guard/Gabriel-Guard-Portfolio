@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { ProjectMediaCarousel } from "@/components/ProjectMediaCarousel";
 import { ProjectBlog } from "@/components/ProjectBlog";
 import { projects, type Project } from "@/data/projects";
 
 export function ProjectBrowser({ project }: { project?: Project }) {
   const index = useRef<HTMLUListElement>(null);
+  const blogToggle = useRef<HTMLElement>(null);
+  const blogEdge = useRef<SVGPathElement>(null);
+  const blogEdgeId = useId();
 
   useEffect(() => {
     const list = index.current;
@@ -16,6 +19,47 @@ export function ProjectBrowser({ project }: { project?: Project }) {
     const itemBounds = active.getBoundingClientRect();
     if (itemBounds.bottom > listBounds.bottom) list.scrollTop += itemBounds.bottom - listBounds.bottom;
     if (itemBounds.top < listBounds.top) list.scrollTop -= listBounds.top - itemBounds.top;
+  }, [project?.slug]);
+
+  useEffect(() => {
+    const toggle = blogToggle.current;
+    const edge = blogEdge.current;
+    if (!toggle || !edge || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const resetGlow = () => {
+      toggle.style.removeProperty("--blog-glow-strength");
+      edge.setAttribute("d", "M0 12 H10000");
+    };
+    const moveGlow = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+
+      const bounds = toggle.getBoundingClientRect();
+      const edgeX = Math.max(bounds.left, Math.min(bounds.right, event.clientX));
+      const heightAbove = bounds.top - event.clientY;
+      const distance = Math.hypot(event.clientX - edgeX, heightAbove);
+      const strength = Math.max(0, 1 - distance / 52);
+      const lift = Math.max(0, heightAbove) * strength * .8;
+      const x = edgeX - bounds.left;
+      const peak = 12 - lift;
+      toggle.style.setProperty("--blog-glow-x", `${x}px`);
+      toggle.style.setProperty("--blog-glow-strength", String(strength * .75));
+      edge.setAttribute("d",
+        `M0 12 H${x - 86} C${x - 41} 12 ${x - 32} ${peak} ${x} ${peak} S${x + 41} 12 ${x + 86} 12 H${bounds.width}`);
+    };
+    const leaveWindow = (event: PointerEvent) => {
+      if (event.relatedTarget === null) resetGlow();
+    };
+
+    window.addEventListener("pointermove", moveGlow, { passive: true });
+    window.addEventListener("pointerout", leaveWindow);
+    window.addEventListener("scroll", resetGlow, { passive: true });
+    window.addEventListener("blur", resetGlow);
+    return () => {
+      window.removeEventListener("pointermove", moveGlow);
+      window.removeEventListener("pointerout", leaveWindow);
+      window.removeEventListener("scroll", resetGlow);
+      window.removeEventListener("blur", resetGlow);
+    };
   }, [project?.slug]);
 
   return (
@@ -106,8 +150,14 @@ export function ProjectBrowser({ project }: { project?: Project }) {
       </div>
 
       {project && (
-        <details key={project.slug} className="project-blog">
-          <summary className="project-blog-toggle project-pane-label">
+        <details key={project.slug} className="project-blog" open>
+          <summary ref={blogToggle} className="project-blog-toggle">
+            <svg className="project-blog-edge" width="100%" height="24" aria-hidden="true">
+              <path ref={blogEdge} id={blogEdgeId} d="M0 12 H10000" />
+            </svg>
+            <svg className="project-blog-edge project-blog-edge-glow" width="100%" height="24" aria-hidden="true">
+              <use href={`#${blogEdgeId}`} />
+            </svg>
             Project blog <ChevronDown size={20} aria-hidden="true" />
           </summary>
           <ProjectBlog project={project} />

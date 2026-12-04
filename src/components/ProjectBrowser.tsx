@@ -1,15 +1,61 @@
-import { Link } from "@tanstack/react-router";
+import { Link, Outlet } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, X } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { ProjectMediaCarousel } from "@/components/ProjectMediaCarousel";
 import { ProjectBlog } from "@/components/ProjectBlog";
 import { projects, type Project } from "@/data/projects";
 
+const hiddenProjectSlugs = new Set(["longhorn-racing-pedal-box", "uro-flow-rig"]);
+const defaultProjects = projects.filter((project) => !hiddenProjectSlugs.has(project.slug));
+const revealKeys = [
+  "arrowup", "arrowup", "arrowdown", "arrowdown",
+  "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a",
+];
+const ProjectRevealContext = createContext<[boolean, (revealed: boolean) => void]>([false, () => {}]);
+
+export function ProjectBrowserLayout() {
+  const revealState = useState(false);
+
+  return (
+    <ProjectRevealContext.Provider value={revealState}>
+      <Outlet />
+    </ProjectRevealContext.Provider>
+  );
+}
+
 export function ProjectBrowser({ project }: { project?: Project }) {
+  const [revealed, setRevealed] = useContext(ProjectRevealContext);
+  const [revealedOnMount] = useState(revealed);
+  const visibleProjects = revealed ? projects : defaultProjects;
+  const animateReveal = revealed && !revealedOnMount;
   const index = useRef<HTMLUListElement>(null);
   const blogToggle = useRef<HTMLElement>(null);
   const blogEdge = useRef<SVGPathElement>(null);
   const blogEdgeId = useId();
+
+  useEffect(() => {
+    if (project || revealed) return;
+
+    const recentKeys: string[] = [];
+    const checkSequence = (event: KeyboardEvent) => {
+      if (event.repeat || event.key === "Shift" || event.key === "CapsLock") return;
+      const target = event.target;
+      if (
+        event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey ||
+        (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select")))
+      ) {
+        recentKeys.length = 0;
+        return;
+      }
+
+      recentKeys.push(event.key.toLowerCase());
+      if (recentKeys.length > revealKeys.length) recentKeys.shift();
+      if (revealKeys.every((key, i) => key === recentKeys[i])) setRevealed(true);
+    };
+
+    window.addEventListener("keydown", checkSequence);
+    return () => window.removeEventListener("keydown", checkSequence);
+  }, [project, revealed, setRevealed]);
 
   useEffect(() => {
     const list = index.current;
@@ -69,15 +115,18 @@ export function ProjectBrowser({ project }: { project?: Project }) {
         {project
           ? <span className="project-browser-title">Engineering Projects</span>
           : <h1 className="project-browser-title">Engineering Projects</h1>}
-        <span>{projects.length} projects</span>
+        <span>{visibleProjects.length} projects</span>
       </header>
 
       <div className="project-browser-grid">
         <nav className="project-browser-index" aria-label="Project index">
           <div className="project-pane-bar project-pane-label">Index</div>
           <ul ref={index} className="project-browser-list">
-            {projects.map((item) => (
-              <li key={item.slug}>
+            {visibleProjects.map((item) => (
+              <li
+                key={item.slug}
+                className={animateReveal && hiddenProjectSlugs.has(item.slug) ? "project-browser-reveal" : undefined}
+              >
                 <Link
                   to="/projects/$slug"
                   params={{ slug: item.slug }}

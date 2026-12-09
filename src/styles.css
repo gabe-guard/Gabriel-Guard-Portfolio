@@ -198,7 +198,7 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;
   }
-  .project-browser-reveal { animation: project-reveal .5s ease-out both; }
+  .project-reveal { animation: project-reveal .5s ease-out both; }
   @keyframes project-reveal {
     from { opacity: 0; }
     to { opacity: 1; }

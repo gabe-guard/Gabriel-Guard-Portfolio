@@ -3,7 +3,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CourseworkSection, SkillsSection } from "@/components/CourseworkSkills";
 import { CertificationsSection } from "@/components/CertificationsSection";
-import { projects } from "@/data/projects";
+import { useProjectsRevealed } from "@/components/ProjectReveal";
+import { isHiddenProject, projects, publicProjects } from "@/data/projects";
 import { homeProjectCovers } from "@/data/home-project-covers";
 import experience from "@/data/experience.json";
 import { ExperienceLogo } from "@/components/ExperienceLogo";
@@ -60,6 +61,10 @@ function Heading({ id, label, title }: { id: string; label?: string; title: stri
 function Work() {
   const track = useRef<HTMLUListElement>(null);
   const [position, setPosition] = useState(0);
+  const revealed = useProjectsRevealed();
+  const [revealedOnMount] = useState(revealed);
+  const visibleProjects = revealed ? projects : publicProjects;
+  const animateReveal = revealed && !revealedOnMount;
 
   function move(direction: number) {
     const list = track.current;
@@ -91,8 +96,8 @@ function Work() {
             event.preventDefault();
             move(event.key === "ArrowRight" ? 1 : -1);
           }}>
-          {projects.map((project, index) => (
-            <li className="work-card" key={project.slug}>
+          {visibleProjects.map((project, index) => (
+            <li className={animateReveal && isHiddenProject(project.slug) ? "work-card project-reveal" : "work-card"} key={project.slug}>
               <Link to="/projects/$slug" params={{ slug: project.slug }}>
                 <figure className={`work-card-media${homeProjectCovers[project.slug] ? " work-card-media--drawing" : ""}`}><img src={homeProjectCovers[project.slug] ?? project.cover} alt={project.title} loading="lazy" /></figure>
                 <div className="work-card-body">
@@ -105,9 +110,9 @@ function Work() {
           ))}
         </ul>
         <div className="work-carousel-controls">
-          <Link to="/projects" className="text-link">Explore all {projects.length} projects <ArrowUpRight className="ui-icon" /></Link>
+          <Link to="/projects" className="text-link">Explore all {visibleProjects.length} projects <ArrowUpRight className="ui-icon" /></Link>
           <div className="work-arrows">
-            <span className="meta" aria-live="polite">{String(position + 1).padStart(2, "0")} / {projects.length}</span>
+            <span className="meta" aria-live="polite">{String(position + 1).padStart(2, "0")} / {visibleProjects.length}</span>
             <button className="control-button" type="button" aria-label="Previous projects" onClick={() => move(-1)}><ArrowLeft className="ui-icon" /></button>
             <button className="control-button" type="button" aria-label="Next projects" onClick={() => move(1)}><ArrowRight className="ui-icon" /></button>
           </div>

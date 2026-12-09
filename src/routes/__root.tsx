@@ -10,6 +10,7 @@ import {
 
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ProjectRevealProvider } from "@/components/ProjectReveal";
 import { SiteFooter } from "@/components/SiteFooter";
 
 function NotFoundComponent() {
@@ -97,7 +98,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen flex flex-col">
         <SiteHeader />
-        <main className="flex-1"><Outlet /></main>
+        <main className="flex-1">
+          <ProjectRevealProvider><Outlet /></ProjectRevealProvider>
+        </main>
         <SiteFooter />
       </div>
     </QueryClientProvider>

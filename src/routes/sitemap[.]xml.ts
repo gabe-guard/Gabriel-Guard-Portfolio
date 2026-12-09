@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { projects } from "@/data/projects";
+import { publicProjects } from "@/data/projects";
 
 const BASE_URL = "";
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/projects", changefreq: "monthly", priority: "0.9" },
-          ...projects.map((p) => ({
+          ...publicProjects.map((p) => ({
             path: `/projects/${p.slug}`,
             changefreq: "monthly",
             priority: "0.8",

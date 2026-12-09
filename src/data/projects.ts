@@ -430,3 +430,7 @@ links: [
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+const hiddenProjectSlugs = new Set(["longhorn-racing-pedal-box", "uro-flow-rig"]);
+export const isHiddenProject = (slug: string) => hiddenProjectSlugs.has(slug);
+export const publicProjects = projects.filter(({ slug }) => !isHiddenProject(slug));

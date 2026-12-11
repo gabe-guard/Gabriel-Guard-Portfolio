@@ -14,6 +14,7 @@ import {
   TubeGeometry,
   Vector3,
   type Object3D,
+  type Raycaster,
 } from "three";
 
 const leafStyles = {
@@ -117,15 +118,23 @@ export function addHerbs(scene: Object3D) {
     `,
   });
   const soil = makeSoil();
+  const surfaces: Mesh[] = [];
+  scene.traverse((object) => {
+    if (object instanceof Mesh) surfaces.push(object);
+  });
+  const plantBySurface = new Map<Object3D, Group>();
 
   const herbs = plants.map(({ herb, x, shoots, height, spread, clearance }, plantIndex) => {
     const plant = new Group();
     plant.name = herb;
     plant.position.set(x, potSurface, 0);
+    const growth = new Group();
+    plant.add(growth);
     const soilSurface = new Mesh(soil, stemMaterial);
     soilSurface.position.copy(plant.position);
     soilSurface.rotation.x = -Math.PI / 2;
     scene.add(soilSurface, plant);
+    surfaces.push(soilSurface);
 
     const blade = makeBlade(herb);
     const { length, tiers } = leafStyles[herb];
@@ -137,12 +146,12 @@ export function addHerbs(scene: Object3D) {
       pivot.rotation.set(tip, angle, 0, "YXZ");
       pivot.scale.setScalar(size);
       pivot.add(new Mesh(blade, leafMaterial));
-      plant.add(pivot);
+      growth.add(pivot);
       leaves.push({ pivot, tip, size, delay });
     }
 
     function addStem(curve: CatmullRomCurve3, radius: number) {
-      plant.add(new Mesh(new TubeGeometry(curve, 12, radius, 5, false), stemMaterial));
+      growth.add(new Mesh(new TubeGeometry(curve, 12, radius, 5, false), stemMaterial));
     }
 
     function addParsleyFan(position: Vector3, angle: number, size: number, delay: number) {
@@ -204,20 +213,26 @@ export function addHerbs(scene: Object3D) {
 
     const canopy = new Box3().setFromObject(plant, true);
     const heightScale = (lightBarUnderside - clearance - potSurface) / (canopy.max.y - potSurface);
-    return { plant, leaves, heightScale };
+    growth.traverse((object) => {
+      if (!(object instanceof Mesh)) return;
+      surfaces.push(object);
+      plantBySurface.set(object, plant);
+    });
+    return { plant, growth, leaves, heightScale };
   });
 
-  const duration = 5.45;
+  const growthSpeed = 1.25;
+  const duration = 5.45 / growthSpeed;
   function pose(seconds: number) {
-    for (const [index, { plant, leaves, heightScale }] of herbs.entries()) {
-      const age = seconds - 0.28 - 0.31 * index;
+    for (const [index, { plant, growth, leaves, heightScale }] of herbs.entries()) {
+      const age = seconds * growthSpeed - 0.28 - 0.31 * index;
       const grow = MathUtils.smootherstep(age, 0, 2.75);
       plant.visible = age > 0;
-      plant.scale.set(0.22 + 0.78 * grow, Math.max(0.001, grow) * heightScale, 0.22 + 0.78 * grow);
+      growth.scale.set(0.22 + 0.78 * grow, Math.max(0.001, grow) * heightScale, 0.22 + 0.78 * grow);
       const shake = Math.max(0, age - 2.7);
       const amplitude = 0.052 * Math.exp(-4.2 * shake) * MathUtils.smoothstep(shake, 0, 0.1);
-      plant.rotation.x = Math.sin(shake * 21) * amplitude;
-      plant.rotation.z = Math.sin(shake * 18) * amplitude;
+      growth.rotation.x = Math.sin(shake * 21) * amplitude;
+      growth.rotation.z = Math.sin(shake * 18) * amplitude;
       for (const { pivot, tip, size, delay } of leaves) {
         const unfolding = MathUtils.smootherstep(age, 0.75 + delay * 1.35, 1.55 + delay * 1.35);
         pivot.visible = unfolding > 0;
@@ -228,5 +243,42 @@ export function addHerbs(scene: Object3D) {
     }
   }
 
-  return { duration, pose, leafMaterial };
+  let hovered: Group | undefined;
+  const shakeTimes = new Map<Group, number>();
+  const hoverDuration = 0.72;
+
+  function hover(raycaster?: Raycaster) {
+    let plant: Group | undefined;
+    if (raycaster) {
+      scene.updateMatrixWorld();
+      const visibleSurfaces = surfaces.filter((surface) => {
+        const owner = plantBySurface.get(surface);
+        return !owner || (owner.visible && surface.parent?.visible);
+      });
+      const [hit] = raycaster.intersectObjects(visibleSurfaces, false);
+      if (hit) plant = plantBySurface.get(hit.object);
+    }
+    if (plant === hovered) return;
+    hovered = plant;
+    if (plant && !shakeTimes.has(plant)) shakeTimes.set(plant, 0);
+  }
+
+  function animateHover(delta: number, enabled: boolean) {
+    const changed = shakeTimes.size > 0;
+    for (const [plant, previousTime] of shakeTimes) {
+      const time = previousTime + delta;
+      if (!enabled || time >= hoverDuration) {
+        plant.rotation.set(0, 0, 0);
+        shakeTimes.delete(plant);
+        continue;
+      }
+      const amplitude = 0.115 * Math.exp(-4 * time) * MathUtils.smoothstep(time, 0, 0.075);
+      plant.rotation.x = Math.sin(time * 23) * amplitude * 0.55;
+      plant.rotation.z = Math.sin(time * 26) * amplitude;
+      shakeTimes.set(plant, time);
+    }
+    return changed;
+  }
+
+  return { duration, pose, hover, animateHover, leafMaterial };
 }

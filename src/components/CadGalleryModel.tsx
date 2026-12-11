@@ -200,6 +200,7 @@ export function CadGalleryModel({
       controls.addEventListener("start", () => {
         interacting = true;
         setHovered(undefined);
+        herbs?.hover();
       });
       controls.addEventListener("end", () => { interacting = false; });
       const raycaster = new three.Raycaster();
@@ -216,6 +217,7 @@ export function CadGalleryModel({
       let hovered: import("three").Object3D | undefined;
       const originalInk = new Map<import("three").LineSegments, import("three").Material>();
       let mouse: { x: number; y: number } | undefined;
+      let gardenPointerMoved = false;
       let nextPick = 0;
       let press: { x: number; y: number; id: number } | undefined;
 
@@ -232,12 +234,17 @@ export function CadGalleryModel({
         renderer.domElement.style.cursor = group ? "pointer" : "";
       }
 
-      function pickPart(x: number, y: number) {
-        if (!chassis || !subassembly || selection.current.isolated) return;
+      function pointRay(x: number, y: number) {
         const rect = renderer.domElement.getBoundingClientRect();
-        if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return;
+        if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
         pointer.set(2 * (x - rect.left) / rect.width - 1, 1 - 2 * (y - rect.top) / rect.height);
+        camera.updateMatrixWorld();
         raycaster.setFromCamera(pointer, camera);
+        return true;
+      }
+
+      function pickPart(x: number, y: number) {
+        if (!chassis || !subassembly || selection.current.isolated || !pointRay(x, y)) return;
         const selected = selection.current.alternate && alternate ? alternate : subassembly;
         const selectedSurfaces = pickable.get(selected) ?? [];
         const [hit] = raycaster.intersectObjects([...selectedSurfaces, ...(pickable.get(chassis) ?? [])], false);
@@ -245,13 +252,18 @@ export function CadGalleryModel({
       }
 
       function onPointerMove(event: PointerEvent) {
-        if (event.pointerType !== "touch") mouse = { x: event.clientX, y: event.clientY };
+        if (event.pointerType !== "touch") {
+          mouse = { x: event.clientX, y: event.clientY };
+          gardenPointerMoved = Boolean(herbs);
+        }
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) press = undefined;
       }
       function onPointerLeave() {
         mouse = undefined;
+        gardenPointerMoved = false;
         nextPick = 0;
         setHovered(undefined);
+        herbs?.hover();
       }
       function onPointerDown(event: PointerEvent) {
         onPointerMove(event);
@@ -273,14 +285,16 @@ export function CadGalleryModel({
           selectPart(true);
         }
       }
-      if (hasIsolation) {
+      if (hasIsolation || herbs) {
         const options = { signal: abort.signal };
-        renderer.domElement.addEventListener("pointerdown", onPointerDown, options);
-        renderer.domElement.addEventListener("pointerup", onPointerUp, options);
         renderer.domElement.addEventListener("pointercancel", onPointerCancel, options);
         renderer.domElement.addEventListener("pointerenter", onPointerMove, options);
         renderer.domElement.addEventListener("pointermove", onPointerMove, options);
         renderer.domElement.addEventListener("pointerleave", onPointerLeave, options);
+        if (hasIsolation) {
+          renderer.domElement.addEventListener("pointerdown", onPointerDown, options);
+          renderer.domElement.addEventListener("pointerup", onPointerUp, options);
+        }
       }
 
       const direction = (herbs ? new three.Vector3(0.42, 0.40, 1) : new three.Vector3(1, 0.65, 1)).normalize();
@@ -328,14 +342,19 @@ export function CadGalleryModel({
           }
           controls.autoRotate = !growing && !interacting && !reduceMotion.matches;
           const cameraMoved = controls.update(delta);
-          if (selection.current.isolated) setHovered(undefined);
+          if (herbs) {
+            if (gardenPointerMoved && mouse && !interacting && !reduceMotion.matches) {
+              herbs.hover(pointRay(mouse.x, mouse.y) ? raycaster : undefined);
+            }
+            gardenPointerMoved = false;
+          } else if (selection.current.isolated) setHovered(undefined);
           else if (mouse && !interacting && now >= nextPick) {
             // Refresh under a stationary pointer as the model rotates, without raycasting every frame.
             nextPick = now + 80;
-            camera.updateMatrixWorld();
             setHovered(pickPart(mouse.x, mouse.y));
           }
-          if (!herbs || growing || cameraMoved) renderView();
+          const plantMoved = herbs?.animateHover(delta, !reduceMotion.matches);
+          if (!herbs || growing || cameraMoved || plantMoved) renderView();
         } : null);
       });
       visibility.observe(host);

@@ -198,6 +198,21 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;
   }
+  .project-browser-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    margin: 1rem min(var(--project-gutter), 1.125rem) 0;
+    white-space: nowrap;
+  }
+  .project-browser-divider::before, .project-browser-divider::after {
+    content: "";
+    flex: 1;
+    min-width: .375rem;
+    height: 1px;
+    background: var(--color-border);
+  }
   .project-reveal { animation: project-reveal .5s ease-out both; }
   @keyframes project-reveal {
     from { opacity: 0; }

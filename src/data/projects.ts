@@ -5,6 +5,7 @@ import drizzleCover from "@/assets/cad-covers/drizzle.webp";
 import deadlockCover from "@/assets/cad-covers/deadlock.webp";
 import flatlineCover from "@/assets/cad-covers/flatline.webp";
 import valorChallengeCover from "@/assets/cad-covers/valor-cad-challenge.webp";
+import smartGardenCover from "@/assets/cad-covers/smart-garden.webp";
 import pedalBoxCover from "@/assets/cad-covers/pedal-box.webp";
 import pedalBoxAssembly from "@/assets/pedal-box-assembly.png";
 import pedalBoxCad from "@/assets/pedal-box-cad.png";
@@ -93,6 +94,7 @@ export type CadIsolation = {
 
 export type Project = {
   slug: string;
+  personal?: boolean;
   title: string;
   tagline: string;
   category: string;
@@ -114,7 +116,7 @@ export type Project = {
   highlights: string[];
   skills: string[];
   gallery: { src: string; caption: string }[];
-  galleryModel?: { src: string; caption: string; isolation?: CadIsolation };
+  galleryModel?: { src: string; caption: string; isolation?: CadIsolation; scene?: "garden" };
   cad?: { label: string; src: string }[];
   links?: { label: string; href: string }[];
   feature?: { title: string; body: string };
@@ -426,6 +428,26 @@ links: [
         label: "VCC 2025 Stack Up",
       },
     },
+  },
+  {
+    slug: "smart-garden",
+    personal: true,
+    title: "Smart Garden",
+    tagline: "A 3D-printed indoor herb garden with automatic lighting and watering.",
+    category: "3D Printing · Automation",
+    year: "2026 — Present",
+    role: "Independent Designer & Builder",
+    cover: smartGardenCover,
+    galleryModel: {
+      src: "/models/smart-garden-wireframe.glb",
+      scene: "garden",
+      caption: "Basil, parsley, rosemary & mint · Drag to rotate, scroll or pinch to zoom",
+    },
+    summary:
+      "I’m building a modular countertop herb garden inspired by the Auk Mini 2. It uses only 3D-printed pieces and basic components, automatically manages the grow light and watering, and costs about one-fifth as much as the commercial kit.",
+    highlights: ["Four modular growing pots", "Automatic lighting and watering", "About one-fifth of the cost of the Auk Mini 2"],
+    skills: ["CAD", "3D Printing", "Prototyping", "Automation"],
+    gallery: [],
   },
 ];
 

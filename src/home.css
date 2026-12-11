@@ -65,7 +65,7 @@ SOFTWARE.
 .hero-name { position: relative; z-index: 2; pointer-events: none; font-family: var(--font-body); font-size: clamp(6rem,16.1vw,23rem); font-weight: 500; font-stretch: normal; text-transform: none; letter-spacing: -.035em; line-height: .98; }
 .hero-name > span { display: block; }
 .hero-name--scramble-pending > span { visibility: hidden; }
-.hero-name > span:last-child { margin-top: .075em; }
+.hero-name > span:last-child { margin-top: .025em; }
 .hero-cloud { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 #hero { touch-action: pan-y pinch-zoom; }
 #hero.cloud-dragging { cursor: grabbing; user-select: none; }
@@ -204,7 +204,7 @@ a.contact-link:hover { color: var(--accent); }
   #hero { min-height: 720px; min-height: min(820px,calc(100svh - var(--nav-h))); padding-top: 23px; padding-bottom: 28px; }
   .hero-top { font-size: .55rem; margin-bottom: 38px; gap: 10px; }
   .hero-name { font-size: 17.5vw; line-height: .98; }
-  .hero-name > span:last-child { font-size: 1.9em; margin-top: .04em; }
+  .hero-name > span:last-child { font-size: 1.9em; margin-top: 0; }
   .hero-bottom { gap: 20px; padding-top: 230px; align-items: center; justify-content: space-between; }
   .hero-description { font-size: .95rem; }
   .hero-motion { bottom: 2px; font-size: .48rem; min-height: 28px; }

@@ -10,8 +10,10 @@ export function ProjectBrowser({ project }: { project?: Project }) {
   const revealed = useProjectsRevealed();
   const [revealedOnMount] = useState(revealed);
   const visibleProjects = revealed ? projects : publicProjects;
+  const engineeringProjects = visibleProjects.filter((item) => !item.personal);
+  const personalProjects = visibleProjects.filter((item) => item.personal);
   const animateReveal = revealed && !revealedOnMount;
-  const index = useRef<HTMLUListElement>(null);
+  const index = useRef<HTMLDivElement>(null);
   const blogToggle = useRef<HTMLElement>(null);
   const blogEdge = useRef<SVGPathElement>(null);
   const blogEdgeId = useId();
@@ -19,12 +21,21 @@ export function ProjectBrowser({ project }: { project?: Project }) {
   useEffect(() => {
     const list = index.current;
     const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!list || !active || !list.clientHeight) return;
-    const listBounds = list.getBoundingClientRect();
-    const itemBounds = active.getBoundingClientRect();
-    if (itemBounds.bottom > listBounds.bottom) list.scrollTop += itemBounds.bottom - listBounds.bottom;
-    if (itemBounds.top < listBounds.top) list.scrollTop -= listBounds.top - itemBounds.top;
-  }, [project?.slug]);
+    if (!list || !active) return;
+
+    const showActiveProject = () => {
+      if (!list.clientHeight) return;
+      const listBounds = list.getBoundingClientRect();
+      const itemBounds = active.getBoundingClientRect();
+      if (itemBounds.bottom > listBounds.bottom) list.scrollTop += itemBounds.bottom - listBounds.bottom;
+      if (itemBounds.top < listBounds.top) list.scrollTop -= listBounds.top - itemBounds.top;
+    };
+
+    showActiveProject();
+    const resize = new ResizeObserver(showActiveProject);
+    resize.observe(list);
+    return () => resize.disconnect();
+  }, [project?.slug, revealed]);
 
   useEffect(() => {
     const toggle = blogToggle.current;
@@ -67,6 +78,26 @@ export function ProjectBrowser({ project }: { project?: Project }) {
     };
   }, [project?.slug]);
 
+  function renderProject(item: Project) {
+    return (
+      <li key={item.slug} className={animateReveal && isHiddenProject(item.slug) ? "project-reveal" : undefined}>
+        <Link
+          to="/projects/$slug"
+          params={{ slug: item.slug }}
+          className="project-browser-item"
+          aria-current={project?.slug === item.slug ? "page" : undefined}
+        >
+          <div className="min-w-0">
+            <p className="project-pane-label text-primary">{item.category} · {item.year}</p>
+            <p className="project-browser-item-title">{item.title}</p>
+            <p className="project-browser-item-sub">{item.tagline}</p>
+          </div>
+          <ArrowRight className="project-browser-item-arrow" size={15} aria-hidden="true" />
+        </Link>
+      </li>
+    );
+  }
+
   return (
     <div className={`project-browser${project ? " has-project" : ""}`}>
       <header className="project-browser-heading project-pane-label">
@@ -80,28 +111,15 @@ export function ProjectBrowser({ project }: { project?: Project }) {
       <div className="project-browser-grid">
         <nav className="project-browser-index" aria-label="Project index">
           <div className="project-pane-bar project-pane-label">Index</div>
-          <ul ref={index} className="project-browser-list">
-            {visibleProjects.map((item) => (
-              <li
-                key={item.slug}
-                className={animateReveal && isHiddenProject(item.slug) ? "project-reveal" : undefined}
-              >
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: item.slug }}
-                  className="project-browser-item"
-                  aria-current={project?.slug === item.slug ? "page" : undefined}
-                >
-                  <div className="min-w-0">
-                    <p className="project-pane-label text-primary">{item.category} · {item.year}</p>
-                    <p className="project-browser-item-title">{item.title}</p>
-                    <p className="project-browser-item-sub">{item.tagline}</p>
-                  </div>
-                  <ArrowRight className="project-browser-item-arrow" size={15} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div ref={index} className="project-browser-list">
+            <ul aria-label="Engineering projects">{engineeringProjects.map(renderProject)}</ul>
+            {personalProjects.length > 0 && (
+              <>
+                <h2 className="project-browser-divider project-pane-label">Personal Projects</h2>
+                <ul aria-label="Personal projects">{personalProjects.map(renderProject)}</ul>
+              </>
+            )}
+          </div>
         </nav>
 
         {project ? (

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { CadIsolation } from "@/data/projects";
 
-export function CadGalleryModel({ src, label, isolation }: { src: string; label: string; isolation?: CadIsolation }) {
+export function CadGalleryModel({
+  src,
+  label,
+  isolation,
+  garden = false,
+  poster,
+}: { src: string; label: string; isolation?: CadIsolation; garden?: boolean; poster?: string }) {
   const viewport = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState("Loading CAD model…");
@@ -27,15 +33,18 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
     let cleanup = () => {};
 
     async function load() {
-      const [three, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }, response] = await Promise.all([
+      const [three, { GLTFLoader }, { OrbitControls }, { MeshoptDecoder }, response, gardenAnimation] = await Promise.all([
         import("three"),
         import("three/addons/loaders/GLTFLoader.js"),
         import("three/addons/controls/OrbitControls.js"),
         import("three/addons/libs/meshopt_decoder.module.js"),
         fetch(src, { signal: abort.signal }),
+        garden ? import("./smartGardenPlants") : undefined,
       ]);
       if (!response.ok) throw new Error(`CAD request failed (${response.status})`);
       const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await response.arrayBuffer(), "");
+      const herbs = gardenAnimation?.addHerbs(scene);
+      herbs?.pose(herbs.duration);
       const chassis = scene.getObjectByName("Chassis");
       const subassembly = isolation && scene.getObjectByName(isolation.node);
       const alternate = isolation?.alternate && scene.getObjectByName(isolation.alternate.node);
@@ -60,7 +69,11 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
         geometries.add(part.geometry);
         materials.add(part.material);
         if (part instanceof three.LineSegments) {
-          (part.material as import("three").LineBasicMaterial).color.set(0x000000);
+          const tangentEdge = garden && part.userData.tangentEdges;
+          (part.material as import("three").LineBasicMaterial).color.set(tangentEdge ? 0x686868 : 0x000000);
+          part.renderOrder = 1;
+        } else if (part.material === herbs?.leafMaterial) {
+          // The filled blades need the CAD surfaces in the depth buffer before their ink is drawn.
           part.renderOrder = 1;
         } else {
           part.material = depthMaterial;
@@ -270,7 +283,7 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
         renderer.domElement.addEventListener("pointerleave", onPointerLeave, options);
       }
 
-      const direction = new three.Vector3(1, 0.65, 1).normalize();
+      const direction = (herbs ? new three.Vector3(0.42, 0.40, 1) : new three.Vector3(1, 0.65, 1)).normalize();
       let fit = 0;
       function resizeView() {
         const { clientWidth: width, clientHeight: height } = host;
@@ -279,7 +292,9 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
         camera.updateProjectionMatrix();
         const halfFov = three.MathUtils.degToRad(camera.fov / 2);
         const narrowFov = Math.min(halfFov, Math.atan(Math.tan(halfFov) * camera.aspect));
-        const distance = radius / Math.sin(narrowFov);
+        const distance = herbs
+          ? 1.13 * Math.max(verticalExtent, horizontalExtent / camera.aspect) / Math.tan(halfFov) + 0.07
+          : radius / Math.sin(narrowFov);
         if (fit) camera.position.multiplyScalar(distance / fit);
         else camera.position.copy(direction).multiplyScalar(distance);
         fit = distance;
@@ -295,14 +310,24 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
       resize.observe(host);
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const halfSize = bounds.getSize(new three.Vector3()).multiplyScalar(0.5);
+      const horizontalExtent = halfSize.x * 0.92 + halfSize.z * 0.39;
+      const verticalExtent = halfSize.y + 0.016;
+      let elapsed = reduceMotion.matches ? (herbs?.duration ?? 0) : 0;
+      herbs?.pose(elapsed);
       let lastFrame: number | undefined;
       const visibility = new IntersectionObserver(([entry]) => {
         lastFrame = undefined;
         renderer.setAnimationLoop(entry.isIntersecting ? (now) => {
           const delta = Math.min((now - (lastFrame ?? now)) / 1000, 0.05);
           lastFrame = now;
-          controls.autoRotate = !interacting && !reduceMotion.matches;
-          controls.update(delta);
+          const growing = herbs && elapsed < herbs.duration;
+          if (growing) {
+            elapsed = reduceMotion.matches ? herbs.duration : Math.min(herbs.duration, elapsed + delta);
+            herbs.pose(elapsed);
+          }
+          controls.autoRotate = !growing && !interacting && !reduceMotion.matches;
+          const cameraMoved = controls.update(delta);
           if (selection.current.isolated) setHovered(undefined);
           else if (mouse && !interacting && now >= nextPick) {
             // Refresh under a stationary pointer as the model rotates, without raycasting every frame.
@@ -310,7 +335,7 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
             camera.updateMatrixWorld();
             setHovered(pickPart(mouse.x, mouse.y));
           }
-          renderView();
+          if (!herbs || growing || cameraMoved) renderView();
         } : null);
       });
       visibility.observe(host);
@@ -344,12 +369,17 @@ export function CadGalleryModel({ src, label, isolation }: { src: string; label:
       abort.abort();
       cleanup();
     };
-  }, [src, isolation]);
+  }, [src, isolation, garden]);
 
   return (
     <div ref={viewport} className="relative h-full w-full bg-white" role="group" aria-label={label}>
       <canvas ref={canvas} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-hidden="true" />
-      {status && <span role="status" className="absolute inset-0 grid place-items-center text-sm text-neutral-600">{status}</span>}
+      {status === "CAD model unavailable" && poster ? (
+        <div className="absolute inset-0 grid place-items-center bg-white">
+          <img src={poster} alt="Smart Garden wireframe with four fully grown herbs" className="h-full w-full object-contain" />
+          <span role="status" className="absolute bottom-3 bg-white px-3 py-2 text-xs">{status}</span>
+        </div>
+      ) : status && <span role="status" className="absolute inset-0 grid place-items-center text-sm text-neutral-600">{status}</span>}
       {isolation && !status && (canIsolate || (hasAlternate && isolation.showAlternateInFullView)) && (
         <div className="absolute left-3 top-3 flex flex-wrap gap-1 bg-background/95 p-1 text-xs"
           role="group" aria-label="CAD assembly controls">

@@ -26,7 +26,13 @@ export function ProjectMediaCarousel({ project }: { project: Project }) {
       </div>
       <div className="project-media-stage">
         {isModel
-          ? <CadGalleryModel src={slide.src} label={slide.caption} isolation={slide.isolation} />
+          ? <CadGalleryModel
+              src={slide.src}
+              label={slide.caption}
+              isolation={slide.isolation}
+              garden={slide.scene === "garden"}
+              poster={slide.scene === "garden" ? project.cover : undefined}
+            />
           : (
             <button className="project-media-image" type="button" aria-label={`Enlarge ${slide.caption}`}
               onClick={() => lightbox.current?.showModal()}>
